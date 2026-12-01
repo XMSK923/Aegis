@@ -91,3 +91,104 @@ metadata about an existing file.
 
 The service does not delete encrypted files when
 removing their database records.
+
+===========================================================
+3. encryption_service.py
+===========================================================
+
+Purpose:
+Coordinates the file encryption process and automatically
+registers successfully encrypted files in the Aegis vault.
+
+Class:
+EncryptionService
+
+Dependency:
+- VaultService
+- file_service.encrypt_file()
+- VaultFile
+
+Methods:
+
+1. __init__(vault_service)
+   Receives the VaultService dependency.
+
+2. encrypt_file(input_path, password, output_path)
+   - Encrypts the selected file using file_service.
+   - Registers the encrypted file in the vault.
+   - Preserves the original filename as metadata.
+   - Returns the registered VaultFile object.
+   - Removes the newly created encrypted output if
+     vault registration fails.
+
+Notes:
+This service coordinates encryption and vault registration.
+The actual cryptographic operations are handled by the core
+encryption engine through file_service.
+It does not store passwords or encryption keys.
+
+======================================================
+4. decryption_service.py
+======================================================
+
+Purpose:
+Coordinates the decryption of files registered in the Aegis vault.
+
+Class:
+DecryptionService
+
+Dependency:
+- file_service.decrypt_file()
+- VaultFile
+
+Methods:
+
+1. decrypt_file(vault_file, password, output_path)
+   - Receives a VaultFile object.
+   - Uses its encrypted_path to locate the encrypted file.
+   - Passes the password and optional output path to file_service.
+   - Returns the path of the decrypted file.
+
+Notes:
+The actual decryption and authentication are handled by
+the core encryption engine through file_service.
+
+The service does not remove the encrypted file or its
+vault record after decryption.
+
+The original encrypted file remains available as a backup.
+
+===============================================================
+5. integrity_service.py
+===============================================================
+
+Purpose:
+Verifies the integrity and authenticity of encrypted files
+registered in the Aegis vault.
+
+Class:
+IntegrityService
+
+Dependencies:
+- core.crypto_engine.decrypt_bytes()
+- VaultFile
+
+Methods:
+
+1. verify_file(vault_file, password)
+   - Receives a VaultFile object and password.
+   - Checks whether the encrypted file exists.
+   - Reads the encrypted file.
+   - Uses authenticated decryption to verify its contents.
+   - Returns True if verification succeeds.
+   - Returns False if authentication or file validation fails.
+
+Notes:
+AES-256-GCM provides authenticated encryption.
+It detects modifications to encrypted data and its header.
+
+The decrypted contents are not saved to disk.
+
+An empty password raises ValueError.
+
+The current implementation reads the complete file into memory.

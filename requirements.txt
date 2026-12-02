@@ -1,1 +1,6 @@
 pip install cryptography
+(testing backend: python -m unittest discover 
+-s tests -t . -v)
+
+pip install PySide6
+(testing: python main.py)

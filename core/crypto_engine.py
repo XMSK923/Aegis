@@ -10,6 +10,7 @@ from core.file_format import (
     parse_header,
     NONCE_LENGTH,
     HEADER_SIZE,
+    VERSION,
     LOG_N,
     SCRYPT_R,
     SCRYPT_P,
@@ -25,7 +26,7 @@ def encrypt_bytes(data: bytes, password: str) -> bytes:
     key = derive_key(password, salt)
 
     header = FileHeader(
-        version=1,
+        version=VERSION,
         log_n=LOG_N,
         r=SCRYPT_R,
         p=SCRYPT_P,

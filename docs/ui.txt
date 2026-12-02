@@ -1,0 +1,147 @@
+
+1. main_window.py
+-----------------
+
+Purpose:
+Creates the main Aegis window and manages navigation.
+
+Main Components:
+
+- MainWindow:
+  Main application window.
+
+- _setup_ui():
+  Creates the sidebar, navigation, and page container.
+
+- navigate():
+  Switches between pages and updates the selected navigation button.
+
+- show_encrypt_page():
+  Opens the encryption page.
+
+- show_decrypt_page():
+  Opens the decryption page.
+
+- show_verify_page():
+  Opens the integrity verification page.
+
+- _create_placeholder():
+  Creates temporary pages for features not yet implemented.
+
+- _apply_styles():
+  Applies the application's global dark theme.
+
+Backend Integration:
+
+- Initializes the SQLite database.
+- Creates VaultRepository.
+- Creates VaultService.
+- Passes VaultService to Dashboard.
+
+Important Concepts:
+
+- QStackedWidget manages multiple pages.
+- Dependency injection provides Dashboard with VaultService.
+- Navigation refreshes dashboard information when returning to it.
+- Qt stylesheets control the application's appearance.
+
+
+2. main.py
+----------
+
+Purpose:
+Acts as the application's entry point.
+
+Main Components:
+
+- QApplication:
+  Initializes the Qt application.
+
+- MainWindow:
+  Creates the main application window.
+
+- app.exec():
+  Starts the application's event loop.
+
+Execution Flow:
+
+1. Create the QApplication.
+2. Create the MainWindow.
+3. Display the window.
+4. Start the event loop.
+
+
+3. dashboard.py
+----------------
+
+Purpose:
+Displays an overview of the user's encrypted vault.
+
+Main Components:
+
+- Dashboard:
+  Main dashboard widget.
+
+- _setup_ui():
+  Creates the dashboard layout, statistics cards,
+  quick actions, and recent files table.
+
+- _create_stat_card():
+  Creates a reusable statistics card.
+
+- _format_size():
+  Converts file sizes into readable units (B, KB, MB, GB, TB).
+
+- refresh_data():
+  Retrieves registered files through VaultService
+  and updates the dashboard.
+
+Important Concepts:
+
+- QTableWidget displays registered files in a table.
+- QFrame provides containers for statistics cards.
+- Dashboard receives VaultService through dependency injection.
+- Quick action buttons navigate to other application pages.
+
+
+5. encrypt_page.py
+------------------
+
+Purpose:
+Provides the graphical interface for encrypting files.
+
+Main Components:
+
+- EncryptPage:
+  Main encryption page widget.
+
+- _setup_ui():
+  Creates file selection, output location, password fields,
+  visibility checkbox, status message, and encryption button.
+
+- _browse_input_file():
+  Opens a file dialog to select the original file.
+
+- _browse_output_file():
+  Opens a file dialog to choose where the encrypted file
+  should be saved.
+
+- _toggle_password_visibility():
+  Shows or hides both password fields.
+
+- _encrypt_file():
+  Validates input and passwords, calls EncryptionService,
+  displays the result, and refreshes dashboard data.
+
+- _show_error():
+  Displays an error message.
+
+Important Concepts:
+
+- QFileDialog allows users to browse for files.
+- QLineEdit accepts text and supports password masking.
+- QCheckBox controls password visibility.
+- QMessageBox displays success and error dialogs.
+- EncryptionService handles encryption and vault registration.
+- The GUI does not implement encryption itself.
+

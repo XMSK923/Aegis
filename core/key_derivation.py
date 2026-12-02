@@ -21,8 +21,16 @@ def generate_salt() -> bytes:
 def derive_key(password: str, salt: bytes) -> bytes:
     """Derive a 256-bit encryption key from a password."""
 
+    #NEW: String checker
+    if not isinstance(password, str):
+        raise TypeError("Password must be a string.")
+
     if not password:
         raise ValueError("Password cannot be empty.")
+
+    #NEW: Salt type validation
+    if not isinstance(salt, bytes):
+        raise TypeError("Salt must be bytes.")
 
     if len(salt) != SALT_LENGTH:
         raise ValueError("Invalid salt length.")

@@ -145,3 +145,178 @@ Important Concepts:
 - EncryptionService handles encryption and vault registration.
 - The GUI does not implement encryption itself.
 
+
+
+decrypt_page.py
+----------------------------------------------
+
+Purpose:
+
+Provides the graphical interface for decrypting files
+that were previously encrypted using Aegis.
+
+The page allows users to select an encrypted file,
+enter its password, optionally choose an output
+location, and decrypt the file.
+
+Main Class:
+
+DecryptPage
+
+Dependencies:
+
+- PySide6: Provides the graphical interface components.
+- application.decryption_service.DecryptionService:
+  Handles the file decryption operation.
+- models.vault_file.VaultFile:
+  Represents the encrypted file and provides the
+  information required by the decryption service.
+- pathlib.Path: Handles file paths and file information.
+- datetime: Generates a UTC timestamp for the
+  temporary VaultFile object.
+
+Constructor:
+
+__init__(decryption_service, vault_service=None, on_success=None)
+
+Receives the decryption service and optional callbacks.
+
+- decryption_service: Performs the actual decryption.
+- vault_service: Optional vault service reference.
+- on_success: Optional callback executed after
+  successful decryption.
+
+Main Methods:
+
+
+_setup_ui():
+Creates and arranges the page interface.
+
+The interface contains:
+- Encrypted file selection field.
+- Browse button for selecting an encrypted file.
+- Password input field.
+- Optional output location field.
+- Show password checkbox.
+- Decrypt File button.
+- Status label for displaying operation results.
+
+_browse_file():
+Opens a file selection dialog and allows the user
+to select an encrypted file.
+
+_browse_output():
+Opens a save-file dialog to let the user choose
+where the decrypted file should be stored.
+
+_toggle_password_visibility(checked):
+Changes the password field between hidden and
+visible text depending on the checkbox state.
+
+_decrypt_file():
+Handles the decryption process.
+
+It:
+1. Checks that an encrypted file has been selected.
+2. Checks that a password has been entered.
+3. Verifies that the selected file exists.
+4. Creates a VaultFile object using the selected
+   file's information.
+5. Calls DecryptionService.decrypt_file().
+6. Displays a success message containing the
+   recovered file's location.
+7. Handles errors and displays an appropriate
+   error message.
+
+Behavior and Important Notes:
+
+- The original encrypted file is preserved.
+- Existing output files are never overwritten.
+- If no output location is selected, the default
+  output location is used.
+- The encrypted file does not need to be registered
+  in the Aegis database.
+- Passwords are cleared after successful decryption.
+- The optional success callback can refresh other
+  parts of the application.
+
+Interaction with Other Components:
+
+DecryptPage -> DecryptionService -> FileService
+DecryptPage -> VaultFile
+DecryptPage -> MainWindow (through callbacks)
+
+The page is responsible for user interaction,
+while the actual decryption logic is handled by
+the application and core layers.
+
+
+
+verify_page.py
+--------------------------------------------------
+
+Purpose:
+Implements the Verify File page of the Aegis desktop application.
+Allows users to verify the integrity and authenticity of an
+encrypted file using its original password.
+
+Dependencies:
+- PySide6: Provides the graphical interface and UI components.
+- pathlib.Path: Handles encrypted file paths.
+- datetime: Generates a UTC timestamp for the temporary VaultFile.
+- IntegrityService: Performs encrypted file verification.
+- VaultFile: Stores the file information required by the service.
+
+Class:
+VerifyPage(QWidget)
+
+Constructor:
+__init__(integrity_service)
+
+Receives an IntegrityService instance and initializes the
+verification page.
+
+Methods:
+
+1. _setup_ui()
+   Creates the verification interface, including:
+   - Encrypted file selection field.
+   - Browse button.
+   - Password input field.
+   - Show password checkbox.
+   - Verify File button.
+   - Status label.
+
+2. _browse_file()
+   Opens a file dialog allowing the user to select an encrypted
+   .svault file. Updates the file input field with the selected path.
+
+3. _toggle_password_visibility(checked)
+   Shows or hides the password depending on the checkbox state.
+
+4. _verify_file()
+   Validates the selected file and password.
+   Creates a temporary VaultFile object containing the selected
+   file's information.
+   Calls IntegrityService.verify_file() to verify the encrypted file.
+
+   If verification succeeds:
+   - Displays a success message.
+   - Updates the status label.
+
+   If verification fails:
+   - Displays a warning explaining that authentication failed.
+   - Indicates that the password may be incorrect or the file
+     may have been modified or corrupted.
+
+   Handles errors such as missing files and invalid input.
+   Clears the password after verification and re-enables the
+   Verify File button.
+
+Behavior:
+- Does not create or save a decrypted file.
+- Does not modify or delete the encrypted file.
+- Uses authenticated decryption internally to verify integrity.
+- Does not register the selected file in the vault database.
+- Verification failure does not automatically prove tampering.
+  An incorrect password also causes verification to fail.

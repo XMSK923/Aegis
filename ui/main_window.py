@@ -14,6 +14,10 @@ from PySide6.QtCore import Qt
 from ui.dashboard import Dashboard
 from ui.encrypt_page import EncryptPage
 from application.encryption_service import EncryptionService
+from ui.decrypt_page import DecryptPage
+from application.decryption_service import DecryptionService
+from application.integrity_service import IntegrityService
+from ui.verify_page import VerifyPage
 
 from storage.database import Database
 from storage.vault_repository import VaultRepository
@@ -38,6 +42,8 @@ class MainWindow(QMainWindow):
 
         # Initialize encryption service
         self.encryption_service = EncryptionService(self.vault_service)
+        self.decryption_service = DecryptionService()
+        self.integrity_service = IntegrityService()
 
         self._setup_ui()
         self._apply_styles()
@@ -95,15 +101,20 @@ class MainWindow(QMainWindow):
 
         self.pages.addWidget(self.encrypt_page)
 
-        # Placeholder pages for upcoming features
-        self.pages.addWidget(
-            self._create_placeholder("Decrypt File")
+        # Decrypt page
+        self.decrypt_page = DecryptPage(
+            decryption_service=self.decryption_service,
+            vault_service=self.vault_service,
+            on_success=self.dashboard.refresh_data
         )
 
-        self.pages.addWidget(
-            self._create_placeholder("Verify File")
+        self.pages.addWidget(self.decrypt_page)
+
+        self.verify_page = VerifyPage(
+            integrity_service=self.integrity_service
         )
 
+        self.pages.addWidget(self.verify_page)
         # Navigation buttons
         navigation = [
             ("Dashboard", 0),
